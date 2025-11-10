@@ -3,7 +3,6 @@ pandas
 numpy
 scikit-learn
 tensorflow==2.20.0
-keras==3.8.0
 protobuf>=4.21.0
 matplotlib
 requests
