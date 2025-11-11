@@ -2,8 +2,8 @@ streamlit
 pandas
 numpy
 scikit-learn
+protobuf==5.29.3
 tensorflow==2.20.0
-protobuf>=4.21.0
 matplotlib
 requests
 openai
