@@ -1,0 +1,12 @@
+streamlit
+pandas
+numpy
+scikit-learn
+tensorflow
+keras
+matplotlib
+requests
+openai
+python-dotenv
+openmeteo-requests
+google-generativeai
