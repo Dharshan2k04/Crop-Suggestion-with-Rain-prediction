@@ -9,11 +9,24 @@ MODEL_PATH = "./model/crop_lstm_model.h5"
 SCALER_PATH = "./model/scaler.save"
 LABEL_PATH = "./model/label_encoder.save"
 
+# Cache artifacts so the heavy model is loaded from disk only once
+_model = None
+_scaler = None
+_le = None
+
+
+def _load_artifacts():
+    global _model, _scaler, _le
+    if _model is None:
+        _model = load_model(MODEL_PATH)
+        _scaler = joblib.load(SCALER_PATH)
+        _le = joblib.load(LABEL_PATH)
+    return _model, _scaler, _le
+
+
 def recommend_crop_auto(N, P, K, pH):
     """Recommend crop using soil values + live weather"""
-    model = load_model(MODEL_PATH)
-    scaler = joblib.load(SCALER_PATH)
-    le = joblib.load(LABEL_PATH)
+    model, scaler, le = _load_artifacts()
 
     # Auto-detect location
     lat, lon, city, region, country = get_location()

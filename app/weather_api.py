@@ -1,3 +1,4 @@
+import os
 import requests
 import time
 from datetime import datetime
@@ -5,8 +6,8 @@ from datetime import datetime
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
 THINGSPEAK_UPDATE_URL = "https://api.thingspeak.com/update"
 
-# 🔑 ThingSpeak Write API Key
-THINGSPEAK_WRITE_API_KEY = "7UR12F9CUTIBSW5T"
+# 🔑 ThingSpeak Write API Key (read from environment / .env)
+THINGSPEAK_WRITE_API_KEY = os.getenv("THINGSPEAK_WRITE_API_KEY")
 
 
 def fetch_weather(lat, lon, timezone="IST"):

@@ -1,3 +1,4 @@
+import os
 import streamlit as st
 from datetime import datetime
 from app.crop_recommendation import recommend_crop_auto
@@ -95,12 +96,16 @@ if page == "Crop Recommendation":
     
     if st.button("🔍 Recommend Crop"):
         # Fetch latest feed from ThingSpeak (PRIVATE CHANNEL)
-        channel_id = "3098201"
-        read_api_key = "4ZZYO0LP4YF9N6XI"
-        
+        channel_id = os.getenv("THINGSPEAK_CHANNEL_ID")
+        read_api_key = os.getenv("THINGSPEAK_READ_API_KEY")
+
+        if not channel_id or not read_api_key:
+            st.error("❌ THINGSPEAK_CHANNEL_ID / THINGSPEAK_READ_API_KEY are not set. Add them to your environment or .env file.")
+            st.stop()
+
         # Fetch the latest 10 entries to handle null data
         url = f"https://api.thingspeak.com/channels/{channel_id}/feeds.json?api_key={read_api_key}&results=10"
-        
+
         try:
             # Fetch from ThingSpeak
             response = requests.get(url, timeout=10)
