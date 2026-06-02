@@ -1,20 +1,8 @@
----
-title: Crop Recommendation
-emoji: 🌱
-colorFrom: green
-colorTo: blue
-sdk: streamlit
-sdk_version: 1.28.0
-app_file: streamlit_app.py
-python_version: "3.11"
-pinned: false
----
-
 # 🌱 Smart Farming Assistant — Crop Recommendation System
 
 An IoT-enabled smart irrigation and farming assistant built with **Streamlit**. It combines live soil-sensor data, real-time weather, and a deep-learning model to recommend the most suitable crop, forecast rainfall, and answer farming questions through an AI chatbot.
 
-**Live demo:** [Hugging Face Space](https://huggingface.co/spaces/Dharshan0707/Crop_Recommendation)
+**Live demo:** [Streamlit App](https://crop-suggestion-with-rain-prediction-hshcgywtnh5rzwka5tahyd.streamlit.app/)
 
 ---
 
@@ -140,7 +128,14 @@ All secrets are read from environment variables (loaded from a local `.env` via 
 | `THINGSPEAK_READ_API_KEY` | Read API key for the NPK channel. |
 | `THINGSPEAK_WRITE_API_KEY` | Write API key used to upload rain-probability values. |
 
-**On Hugging Face Spaces**, `.env` is not deployed — set these under **Settings → Variables and secrets** instead.
+**On Streamlit Community Cloud**, the local `.env` is not deployed — instead paste these into the app's **Settings → Secrets** in TOML format. Streamlit exposes them both via `st.secrets` and as environment variables, so the existing `os.environ` reads work unchanged:
+
+```toml
+GEMINI_API_KEY = "your_key"
+THINGSPEAK_CHANNEL_ID = "your_id"
+THINGSPEAK_READ_API_KEY = "your_key"
+THINGSPEAK_WRITE_API_KEY = "your_key"
+```
 
 ---
 
@@ -148,8 +143,8 @@ All secrets are read from environment variables (loaded from a local `.env` via 
 
 ```bash
 # 1. Clone
-git clone https://huggingface.co/spaces/Dharshan0707/crop-Suggestion_rain-prediction
-cd Crop_Recommendation
+git clone https://github.com/Dharshan2k04/Crop-Suggestion-with-Rain-prediction.git
+cd Crop-Suggestion-with-Rain-prediction
 
 # 2. (Recommended) create a virtual environment
 python -m venv .venv
@@ -169,6 +164,19 @@ streamlit run streamlit_app.py
 ```
 
 The app opens at `http://localhost:8501`.
+
+---
+
+## ☁️ Deploy on Streamlit Community Cloud
+
+1. Push the repo to GitHub (model artifacts can be tracked with Git LFS).
+2. Go to [share.streamlit.io](https://share.streamlit.io), sign in with GitHub, and click **New app**.
+3. Select the repo, branch `main`, and main file `streamlit_app.py`.
+4. In **Advanced settings**, set **Python version to 3.11** (TensorFlow has no wheels for Python 3.13, which is the current default). *Changing the Python version after deployment requires deleting and redeploying the app.*
+5. Paste your secrets (TOML, as above) into the **Secrets** field.
+6. Click **Deploy**.
+
+> Community Cloud's free tier has limited RAM (~1 GB). TensorFlow plus the LSTM is on the heavier side, so a crash/reboot on startup usually points to a memory ceiling — check the logs via **Manage app**.
 
 ---
 
@@ -196,13 +204,14 @@ This reads `../data/Crop_recommendation.csv`, trains the LSTM, prints a classifi
 ## 🛠 Tech Stack
 
 - **Frontend / App:** Streamlit
+- **Deployment:** Streamlit Community Cloud
 - **ML:** TensorFlow / Keras (LSTM), scikit-learn (scaling, encoding), NumPy, pandas
 - **Weather:** Open-Meteo API
 - **IoT cloud:** ThingSpeak
 - **LLM:** Google Gemini (`google-generativeai`)
 - **Config:** python-dotenv
 
-> **Deployment note:** `requirements.txt` pins `tensorflow==2.15.0` / `protobuf==3.20.3` for Hugging Face Spaces compatibility. The model loads correctly on this version even though it was trained locally on a newer TensorFlow build.
+> **Deployment note:** `requirements.txt` pins `tensorflow==2.19.0`, and the app runs on **Python 3.11** (selected in Streamlit Cloud's Advanced settings) because TensorFlow has no wheels for Python 3.13. The trained model is saved in **Keras 3** format, so it requires TensorFlow 2.16 or newer to load — older versions (e.g. 2.15) fail with an `Unrecognized keyword arguments: ['batch_shape']` error.
 
 ---
 
@@ -210,11 +219,13 @@ This reads `../data/Crop_recommendation.csv`, trains the LSTM, prints a classifi
 
 | Symptom | Cause / Fix |
 | --- | --- |
-| Chatbot replies `⚠️ GEMINI_API_KEY is not set` | `GEMINI_API_KEY` missing — add it to `.env` (local) or Space secrets (deployed). |
+| Chatbot replies `⚠️ GEMINI_API_KEY is not set` | `GEMINI_API_KEY` missing — add it to `.env` (local) or Streamlit Cloud **Secrets** (deployed). |
 | Chatbot error about an expired/invalid key | Renew the key at [Google AI Studio](https://aistudio.google.com/apikey). |
-| `THINGSPEAK_CHANNEL_ID / READ_API_KEY are not set` | Add the ThingSpeak variables to `.env` / Space secrets. |
+| `THINGSPEAK_CHANNEL_ID / READ_API_KEY are not set` | Add the ThingSpeak variables to `.env` / Streamlit Cloud **Secrets**. |
 | "No valid NPK data found" | The sensor hasn't pushed valid `field1/2/3` values recently. |
 | Rain Forecast takes minutes | Expected — 15 s gap between the 12 ThingSpeak uploads. |
+| `No matching distribution found for tensorflow==...` | Streamlit is building on Python 3.13 — select **Python 3.11** in Advanced settings (delete + redeploy to change it). |
+| `Unrecognized keyword arguments: ['batch_shape']` | Keras version mismatch — the model is Keras 3, so use `tensorflow>=2.16` (this repo pins 2.19.0). |
 
 ---
 
